@@ -1,0 +1,96 @@
+{
+  "copper_oz": 2.0,
+  "design_current_A": 16.0,
+  "allowed_rise_C": 20.0,
+  "ambient_C": 40.0,
+  "required_external_mm": 4.52,
+  "required_internal_mm": 11.75,
+  "set_widths_mm": {
+    "+24V_IN": 4.6,
+    "+24V": 4.6,
+    "PHASE_A": 4.6,
+    "PHASE_B": 4.6,
+    "PHASE_C": 4.6,
+    "SENSE_A_L": 4.6,
+    "SENSE_B_L": 4.6,
+    "GND": 4.6,
+    "+5V": 0.2,
+    "+3V3": 0.2
+  },
+  "rail_load_assumptions_A": {
+    "+5V": 0.5,
+    "+3V3": 0.3
+  },
+  "table": [
+    {
+      "copper_oz": 1.0,
+      "current_A": 5.0,
+      "rise_C": 20.0,
+      "external_width_mm": 1.82,
+      "internal_width_mm": 4.72
+    },
+    {
+      "copper_oz": 1.0,
+      "current_A": 10.0,
+      "rise_C": 20.0,
+      "external_width_mm": 4.72,
+      "internal_width_mm": 12.29
+    },
+    {
+      "copper_oz": 1.0,
+      "current_A": 16.0,
+      "rise_C": 20.0,
+      "external_width_mm": 9.03,
+      "internal_width_mm": 23.5
+    },
+    {
+      "copper_oz": 1.0,
+      "current_A": 20.0,
+      "rise_C": 20.0,
+      "external_width_mm": 12.29,
+      "internal_width_mm": 31.97
+    },
+    {
+      "copper_oz": 1.0,
+      "current_A": 30.0,
+      "rise_C": 20.0,
+      "external_width_mm": 21.5,
+      "internal_width_mm": 55.92
+    },
+    {
+      "copper_oz": 2.0,
+      "current_A": 5.0,
+      "rise_C": 20.0,
+      "external_width_mm": 0.91,
+      "internal_width_mm": 2.36
+    },
+    {
+      "copper_oz": 2.0,
+      "current_A": 10.0,
+      "rise_C": 20.0,
+      "external_width_mm": 2.36,
+      "internal_width_mm": 6.14
+    },
+    {
+      "copper_oz": 2.0,
+      "current_A": 16.0,
+      "rise_C": 20.0,
+      "external_width_mm": 4.52,
+      "internal_width_mm": 11.75
+    },
+    {
+      "copper_oz": 2.0,
+      "current_A": 20.0,
+      "rise_C": 20.0,
+      "external_width_mm": 6.14,
+      "internal_width_mm": 15.98
+    },
+    {
+      "copper_oz": 2.0,
+      "current_A": 30.0,
+      "rise_C": 20.0,
+      "external_width_mm": 10.75,
+      "internal_width_mm": 27.96
+    }
+  ]
+}

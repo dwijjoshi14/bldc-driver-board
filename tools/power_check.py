@@ -22,7 +22,7 @@ PLOT = "docs/power_thermal.png"
 V_BUS = 24.0          # nominal DC link, V
 F_SW = 20_000.0       # PWM switching frequency, Hz
 T_AMBIENT = 40.0      # still air, C
-RTH_CA = 38.0         # DPAK case to ambient on this 4 layer board, K/W
+RTH_CA = 38.0         # DPAK case to ambient on this 6 layer board, K/W
 DUTY_LIST = [0.10, 0.25, 0.50, 0.75, 0.90]
 CURRENT_LIST = [5.0, 10.0, 20.0, 30.0]
 # ---------------------------------------------------------------------------
@@ -130,7 +130,7 @@ def main():
     lines.append(f"| DC link voltage | {V_BUS:.0f} V |")
     lines.append(f"| PWM frequency | {F_SW/1000:.0f} kHz |")
     lines.append(f"| Ambient temperature | {T_AMBIENT:.0f} C |")
-    lines.append(f"| Case to ambient thermal resistance | {RTH_CA:.0f} K/W, DPAK on 4 layer board with thermal vias |")
+    lines.append(f"| Case to ambient thermal resistance | {RTH_CA:.0f} K/W, DPAK on 6 layer board with thermal vias |")
     lines.append("| Current shape | flat phase current during the on time |")
     lines.append("| Switching loss | 0.5 x Vbus x I x (tr + tf) x fsw per FET |")
     lines.append("| Shunt load | one 2 mOhm shunt per low side leg, two fitted, low side duty (1 - D) |")

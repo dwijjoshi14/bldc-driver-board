@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Generate the 4 layer PCB for the BLDC Driver Board.
+"""Generate the 6 layer rev B PCB for the BLDC Driver Board.
 
 Run with KiCad's Python (pcbnew available):
   python3 tools/build_pcb.py
 
-The script places every footprint, adds the two inner planes, connects GND
-and +24V pads to those planes with vias, breaks out the fine pitch pins and
-routes the remaining nets with a small two layer grid router.
+Rev B stack: F.Cu signal, In1.Cu solid GND, In2.Cu signal, In3.Cu solid +24V,
+In4.Cu solid GND, B.Cu signal and wide power buses. The power widths come from
+tools/trace_width.py. Planes connect to pads with thermal relief; via arrays
+stitch high current pads to the planes.
 """
 import heapq
 import math
@@ -21,20 +22,33 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import design_data as D  # noqa: E402
+import trace_width as TWD  # noqa: E402
 
 LIBDIR = os.path.join(ROOT, "lib", "bldc_driver.pretty")
 OUT = os.environ.get("OUT_FILE", os.path.join(ROOT, "bldc-driver-board.kicad_pcb"))
 
 BOARD_W, BOARD_H = 110.0, 90.0
-F_CU, B_CU, IN1_CU, IN2_CU = P.F_Cu, P.B_Cu, P.In1_Cu, P.In2_Cu
+COPPER_LAYERS = 6
+F_CU, B_CU = P.F_Cu, P.B_Cu
+IN1_CU, IN2_CU, IN3_CU, IN4_CU = P.In1_Cu, P.In2_Cu, P.In3_Cu, P.In4_Cu
+GND_PLANES = (IN1_CU, IN4_CU)
+POWER_PLANE = IN3_CU
+SIG_LAYERS = (F_CU, IN2_CU, B_CU)
 GRID = 0.25
 NX, NY = int(BOARD_W / GRID) + 1, int(BOARD_H / GRID) + 1
-CLEAR = 0.15
-TW = 0.20          # routed track width
-VIA_D = 0.5        # signal via (0.3 mm drill, standard 4 layer)
+CLEAR = 0.16
+TW = 0.20          # routed signal track width
+PW = 4.6           # external power width, from tools/trace_width.py (16 A, 2 oz, 20 C rise)
+assert PW >= TWD.design_width_mm(external=True), "power width is below the IPC-2221 design point"
+VIA_D = 0.5        # signal via (0.3 mm drill)
 VIA_DRILL = 0.3
 VIA_R = VIA_D / 2.0
 MAX_HALF = TW / 2.0
+F_ONLY = {
+    "DRV_GHA", "DRV_GLA", "DRV_GHB", "DRV_GLB", "DRV_GHC", "DRV_GLC",
+    "G_Q1", "G_Q2", "G_Q3", "G_Q4", "G_Q5", "G_Q6",
+    "ISENSE_A_RAW", "ISENSE_B_RAW", "ISENSE_A", "ISENSE_B",
+}
 
 # ---------------------------------------------------------------- placement
 
@@ -43,9 +57,11 @@ TOP_POS = {
     "C1": (14.0, 43.0, 0), "C2": (14.0, 57.0, 0),
     "C3": (25.5, 56.5, 0), "C4": (31.0, 56.5, 0), "C5": (104.0, 60.5, 0), "C6": (33.0, 60.0, 0),
     "Q1": (54.0, 15.0, 0), "Q3": (72.0, 15.0, 0), "Q5": (90.0, 15.0, 0),
-    "Q2": (54.0, 28.0, 180), "Q4": (72.0, 28.0, 180), "Q6": (90.0, 28.0, 180),
+    "Q2": (54.0, 25.0, 180), "Q4": (72.0, 25.0, 180), "Q6": (90.0, 25.0, 180),
     "R19": (59.0, 36.5, 0), "R20": (77.0, 36.5, 0),
-    "U4": (39.0, 45.0, 0), "U1": (26.0, 70.0, 0),
+    "U4": (41.0, 41.0, 0), "U1": (26.0, 70.0, 0),
+    "R7": (47.0, 9.5, 0), "R9": (65.0, 9.5, 0), "R11": (83.0, 9.5, 0),
+    "R8": (54.0, 20.0, 0), "R10": (72.0, 20.0, 0), "R12": (90.0, 20.0, 0),
     "U2": (50.0, 63.0, 0), "L1": (63.0, 61.0, 0), "D2": (57.0, 71.0, 0), "C7": (72.0, 68.0, 0),
     "U3": (93.0, 64.0, 0), "C9": (83.0, 64.0, 0), "C10": (101.0, 64.0, 0),
     "Y1": (40.0, 75.5, 0), "SW1": (33.0, 82.0, 0),
@@ -56,12 +72,65 @@ TOP_POS = {
 }
 
 BOTTOM_ORDER = [
-    "R7", "R13", "R8", "R14", "R9", "R15", "R10", "R16", "R11", "R17", "R12", "R18",
+    "R13", "R14", "R15", "R16", "R17", "R18",
     "C19", "C20", "C21", "C26", "C27", "C28", "C22", "C23", "C15", "C17", "C16", "C18",
     "C11", "C12", "C13", "C14", "C38", "R3", "R4", "R5", "R6", "R21", "R22", "C24",
     "C25", "R1", "C8", "C29", "C30", "R23", "C31", "C32", "C33", "C34", "C35", "C36",
     "C37", "C39", "R24", "R25", "R26", "R27", "R28", "R29",
 ]
+
+BOTTOM_POS = {
+    "R13": (65.0, 41.0),
+    "R14": (79.0, 45.5),
+    "R15": (58.0, 45.5),
+    "R16": (72.0, 45.5),
+    "R17": (72.0, 41.0),
+    "R18": (65.0, 50.0),
+    "C19": (72.0, 50.0),
+    "C20": (79.0, 50.0),
+    "C21": (86.0, 50.0),
+    "C26": (58.0, 54.5),
+    "C27": (65.0, 54.5),
+    "C28": (72.0, 54.5),
+    "C22": (79.0, 54.5),
+    "C23": (86.0, 54.5),
+    "C15": (4.6, 65.5),
+    "C17": (10.0, 65.5),
+    "C16": (14.9, 65.5),
+    "C18": (4.8, 70.0),
+    "C11": (9.5, 70.0),
+    "C12": (13.5, 70.0),
+    "C13": (6.0, 74.5),
+    "C14": (10.0, 74.5),
+    "C38": (13.5, 74.5),
+    "R3": (6.0, 79.0),
+    "R4": (10.0, 79.0),
+    "R5": (13.5, 79.0),
+    "R6": (45.5, 73.5),
+    "R21": (50.5, 73.5),
+    "R22": (45.5, 78.5),
+    "C24": (50.5, 78.5),
+    "C25": (82.0, 57.0),
+    "R1": (86.0, 57.0),
+    "C8": (82.0, 60.5),
+    "C29": (86.0, 60.5),
+    "C30": (96.0, 56.5),
+    "R23": (100.5, 56.5),
+    "C31": (8.0, 29.5),
+    "C32": (58.0, 50.0),
+    "C33": (19.0, 29.5),
+    "C34": (8.0, 33.5),
+    "C35": (65.0, 45.5),
+    "C36": (58.0, 41.0),
+    "C37": (60.0, 76.5),
+    "C39": (66.0, 76.5),
+    "R24": (72.0, 76.5),
+    "R25": (78.0, 76.5),
+    "R26": (60.0, 80.5),
+    "R27": (66.0, 80.5),
+    "R28": (72.0, 80.5),
+    "R29": (78.0, 80.5),
+}
 
 SLOTS = []
 # bottom bank 1: right of U4, left of J5 (top side is clear there)
@@ -121,7 +190,7 @@ def add_outline(board):
 def main():
     t0 = time.time()
     board = P.BOARD()
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(COPPER_LAYERS)
     add_outline(board)
 
     # nets
@@ -136,6 +205,7 @@ def main():
     parts_by_ref = {p["ref"]: p for p in D.PARTS}
     assert set(BOTTOM_ORDER) == {r for r in parts_by_ref if r not in TOP_POS}, (
         "bottom order mismatch", set(BOTTOM_ORDER) ^ {r for r in parts_by_ref if r not in TOP_POS})
+    assert set(BOTTOM_POS) == set(BOTTOM_ORDER)
     assert len(BOTTOM_ORDER) <= len(SLOTS)
 
     footprints = {}
@@ -151,10 +221,7 @@ def main():
         if ref in TOP_POS:
             x, y, rot = TOP_POS[ref]
         else:
-            idx = BOTTOM_ORDER.index(ref)
-            x, y = SLOTS[idx]
-            if ref in ("C15", "C16", "C11", "C18"):
-                x, y = {"C15": (4.6, 65.5), "C16": (14.9, 65.5), "C11": (9.5, 70.0), "C18": (4.8, 70.0)}[ref]
+            x, y = BOTTOM_POS[ref]
             rot = 0
         fp.SetPosition(V(x, y))
         fp.SetOrientationDegrees(rot)
@@ -195,19 +262,24 @@ def main():
         if ref in ("D2", "J3", "J4"):
             rp = {"D2": (57.0, 73.8), "J3": (64.3, 84.0), "J4": (83.5, 81.0)}[ref]
             fp.Reference().SetPosition(V(*rp))
+        if ref in ("R8", "R10", "R12"):
+            rp = {"R8": (59.6, 20.0), "R10": (77.6, 20.0), "R12": (95.6, 20.0)}[ref]
+            fp.Reference().SetPosition(V(*rp))
         footprints[ref] = fp
 
     print("placed footprints", len(footprints), "slots", len(SLOTS))
 
-    # zones on inner layers
-    for layer, netname in ((IN1_CU, "GND"), (IN2_CU, "+24V")):
+    # solid inner planes: In1 and In4 GND, In3 +24V. No signal traces on these layers.
+    for layer, netname in ((IN1_CU, "GND"), (IN4_CU, "GND"), (IN3_CU, "+24V")):
         z = P.ZONE(board)
         z.SetLayer(layer)
         z.SetIslandRemovalMode(P.ISLAND_REMOVAL_MODE_ALWAYS)
         z.SetNet(netmap[netname])
         z.SetLocalClearance(mm(0.25))
         z.SetMinThickness(mm(0.25))
-        z.SetPadConnection(P.ZONE_CONNECTION_FULL)
+        z.SetPadConnection(P.ZONE_CONNECTION_THERMAL)
+        z.SetThermalReliefGap(mm(0.3))
+        z.SetThermalReliefSpokeWidth(mm(0.8))
         poly = z.Outline()
         poly.NewOutline()
         for x, y in [(0.5, 0.5), (BOARD_W - 0.5, 0.5), (BOARD_W - 0.5, BOARD_H - 0.5), (0.5, BOARD_H - 0.5)]:
@@ -372,7 +444,7 @@ def main():
             lx, ly = px - cx, py - cy
             if ref == "U4":
                 side = "L" if lx < 0 else "R"
-                ex, ey = (31.0 if side == "L" else 47.0), py
+                ex, ey = (cx - 6.0 if side == "L" else cx + 6.0), py
                 dx, dy = (-1 if side == "L" else 1), 0
             else:
                 if abs(lx) > abs(ly):
@@ -388,9 +460,9 @@ def main():
             # spread the fanout vias over a staggered area so every via has
             # open B.Cu around it for its signal to leave
             if side == "L" and ref == "U4":
-                vx, vy = 30.5 - 0.5 * (idx % 13), ey
+                vx, vy = cx - 6.5 - 0.5 * (idx % 13), ey
             elif side == "R" and ref == "U4":
-                vx, vy = 47.5 + 0.5 * (idx % 13), ey
+                vx, vy = cx + 6.5 + 0.5 * (idx % 13), ey
             elif side == "L":
                 vx, vy = 18.5 - 0.5 * (idx % 7), ey
             elif side == "R":
@@ -429,18 +501,33 @@ def main():
                 processed.add(key)
                 continue
 
-            # large tabs with thermal vias in pad
+            # high current pads get via arrays into the solid planes
             if ref in ("Q1", "Q3", "Q5") and pad.GetNumber() == "2" and w > 4.0:
-                for ox, oy in ((-1.6, -1.4), (1.6, -1.4), (-1.6, 1.4), (1.6, 1.4)):
-                    add_via(px + ox, py + oy, net)
+                for ox, oy in ((-1.8, -1.5), (0.0, -1.5), (1.8, -1.5),
+                               (-1.8, 1.5), (0.0, 1.5), (1.8, 1.5)):
+                    add_via(px + ox, py + oy, net, 0.9, 0.5)
                 done = True
-            elif ref in ("R19", "R20") and pad.GetNumber() == "2" and w > 2.0:
-                for ox in (-0.9, 0.9):
-                    add_via(px + ox, py, net)
+            elif ref == "Q6" and pad.GetNumber() == "3":
+                for ox in (-0.45, 0.45):
+                    add_via(px + ox, py, net, 0.6, 0.3)
+                done = True
+            elif ref in ("R19", "R20") and pad.GetNumber() == "2" and max(w, h) > 2.0:
+                # Shunt ground return: six 0.8/0.4 vias into In1/In4 GND, with
+                # short 0.8 mm F.Cu stubs from the pad so the return does not
+                # rely on the pad edge. Bottom row stays clear of PHASE_A.
+                row = [(px - 1.15, py + 2.6), (px - 0.5, py + 2.6), (px + 0.15, py + 2.6),
+                       (px - 1.15, py + 3.8), (px - 0.5, py + 3.8), (px + 0.15, py + 3.8)]
+                for vx, vy in row:
+                    add_via(vx, vy, net, 0.8, 0.4)
+                for vx, vy in row:
+                    add_track(px, py + 1.6, vx, vy, 0.8, layer, net)
+                done = True
+            elif ref == "Q7" and pad.GetNumber() == "3":
                 done = True
             elif ref == "U4" and pad.GetNumber() == "57":
-                for ox, oy in ((-0.8, -2.0), (0.8, -2.0), (-0.8, 0.0), (0.8, 0.0), (-0.8, 2.0), (0.8, 2.0)):
-                    add_via(px + ox, py + oy, net)
+                for ox, oy in ((-0.8, -2.2), (0.8, -2.2), (-0.8, 0.0), (0.8, 0.0),
+                               (-0.8, 2.2), (0.8, 2.2)):
+                    add_via(px + ox, py + oy, net, 0.8, 0.4)
                 done = True
 
             if not done:
@@ -461,14 +548,76 @@ def main():
                 print("  WARN could not place plane via for", ref, pad.GetNumber(), net, f"({px:.2f},{py:.2f})")
             processed.add(key)
 
+    # ---------------------------------------------------------------- rev B power buses
+    def add_power_buses():
+        # +24V_IN: J1 to Q7 drain tab, 4.6 mm B.Cu. The path goes below the
+        # J1 GND pin and enters the Q7 tab from below, clear of Q7 gate and +24V.
+        pts = [(14.0, 25.0), (14.0, 34.0), (38.26, 34.0), (38.26, 20.5)]
+        for a, b in zip(pts, pts[1:]):
+            add_track(a[0], a[1], b[0], b[1], PW, B_CU, "+24V_IN")
+        for ox, oy in ((-1.6, -1.5), (0.0, -1.5), (1.6, -1.5),
+                       (-1.6, 1.5), (0.0, 1.5), (1.6, 1.5)):
+            add_via(38.26 + ox, 20.0 + oy, "+24V_IN", 0.9, 0.5)
+        add_track(32.7, 20.0, 35.5, 20.0, 1.4, F_CU, "+24V_IN")
+
+        # Q7 output +24V: short 4.6 mm B.Cu bus from the source lead to a
+        # plane via cluster. The DPAK source lead is the local bottleneck.
+        add_via(31.96, 22.28, "+24V", 0.6, 0.3)
+        add_track(31.96, 22.28, 31.96, 26.8, PW, B_CU, "+24V")
+        for ox, oy in ((-1.1, -0.9), (1.1, -0.9), (-1.1, 1.2), (1.1, 1.2), (0.0, 0.2)):
+            add_via(31.96 + ox, 26.8 + oy, "+24V", 0.7, 0.4)
+
+        # Phase buses, 4.6 mm B.Cu from the high-side source pin and the
+        # low-side drain tab to J5. The three centerlines follow nested
+        # quadratic curves from y=25 to y=48 so their horizontal spacing stays
+        # at least 5.08 mm (the J5 pitch) the whole way; a sharp fan came
+        # closer than 4.6 mm at the corners and shorted.
+        phase_buses = [
+            ("PHASE_A", (48.96, 17.28), (52.74, 25.0), 38.26, 91.0),
+            ("PHASE_B", (66.96, 17.28), (70.74, 25.0), 25.34, 96.08),
+            ("PHASE_C", (84.96, 17.28), (88.74, 25.0), 12.42, 101.16),
+        ]
+        for net, src, tab, shift, xpin in phase_buses:
+            add_via(src[0], src[1], net, 0.8, 0.4)
+            add_track(src[0], src[1] + 1.72, tab[0], tab[1], PW, B_CU, net)
+            prev = tab
+            for i in range(1, 24):
+                y = 25.0 + i
+                u = (y - 25.0) / 23.0
+                x = xpin - shift * (1.0 - u) ** 2
+                add_track(prev[0], prev[1], x, y, PW, B_CU, net)
+                prev = (x, y)
+            for ox, oy in ((-1.6, -1.5), (0.0, -1.5), (1.6, -1.5),
+                           (-1.6, 1.5), (0.0, 1.5), (1.6, 1.5)):
+                add_via(tab[0] + ox, tab[1] + oy, net, 0.8, 0.4)
+
+        # Low side shunt feeds, 4.6 mm F.Cu from the FET source pin to the shunt
+        # pad. The route clears the gate pad and the drain pin by coming up
+        # first, then down beside the gate.
+        sense_buses = [
+            ("SENSE_A_L", [(59.04, 21.8), (59.04, 20.5), (63.0, 20.5), (63.0, 31.2), (56.04, 31.2), (56.04, 35.8)]),
+            ("SENSE_B_L", [(77.04, 21.8), (77.04, 20.5), (81.0, 20.5), (81.0, 31.2), (74.04, 31.2), (74.04, 35.8)]),
+        ]
+        for net, pts in sense_buses:
+            for a, b in zip(pts, pts[1:]):
+                add_track(a[0], a[1], b[0], b[1], PW, F_CU, net)
+
+        # Plane stitching vias. GND ties In1 and In4 together; +24V adds
+        # parallel paths into In3 around the power stage and decoupling.
+        for x, y in [(8, 8), (50, 8), (100, 8), (8, 55), (8, 82), (50, 82),
+                     (100, 55), (100, 30), (60, 70), (75, 72), (30, 58),
+                     (42, 31), (46, 34), (103, 10), (20, 50)]:
+            if via_clear(x, y, "GND"):
+                add_via(x, y, "GND", 0.9, 0.5)
+
+    add_power_buses()
     connect_plane_pads()
-    print("plane vias/tracks", len(tracks), len(vias), f"t={time.time()-t0:.1f}s")
+    print("plane and power copper", len(tracks), len(vias), f"t={time.time()-t0:.1f}s")
 
 
     # ---------------------------------------------------------------- occupancy grids
     BLOCK = 255
-    SIG_LAYERS = (F_CU, B_CU, IN2_CU)
-    occ = {F_CU: bytearray(NX * NY), B_CU: bytearray(NX * NY), IN2_CU: bytearray(NX * NY)}
+    occ = {L: bytearray(NX * NY) for L in SIG_LAYERS}
     via_occ = bytearray(NX * NY)
 
     def gidx(ix, iy):
@@ -572,6 +721,11 @@ def main():
                 if all(occ[L][gidx(ix, iy)] in (0, net_id[netname]) for L in SIG_LAYERS):
                     states = [(L, ix, iy) for L in SIG_LAYERS]
                     return states, set(states)
+                # fallback to the F.Cu stub cell if the via cell is blocked
+                sx, sy = breakout[(ref, num)]["stub"]
+                six, siy = int(round(sx / GRID)), int(round(sy / GRID))
+                if occ[F_CU][gidx(six, siy)] in (0, net_id[netname]):
+                    return [(F_CU, six, siy)], {(F_CU, six, siy)}
             return [], set()
         layer = pad_layer(pad)
         b = pad_box(pad)
@@ -826,8 +980,8 @@ def main():
                 if 0 <= xx < NX and 0 <= yy < NY:
                     zone_grid[gidx(xx, yy)] = zid
 
-    add_zone("U4_left", 22.0, 37.5, 31.5, 52.5, "h")
-    add_zone("U4_right", 46.5, 37.5, 55.0, 52.5, "h")
+    add_zone("U4_left", 26.0, 33.25, 36.0, 48.25, "h")
+    add_zone("U4_right", 46.0, 33.25, 56.0, 48.25, "h")
     add_zone("U1_left", 15.0, 66.75, 20.0, 73.25, "h")
     add_zone("U1_right", 32.0, 66.75, 39.0, 73.25, "h")
     add_zone("U1_bottom", 21.5, 76.25, 32.0, 79.0, "v")
@@ -871,6 +1025,8 @@ def main():
         prio = set(filter(None, os.environ.get("PRIORITY", "").split(",")))
         if n in prio:
             tier = -1
+        elif n in F_ONLY:
+            tier = -2
         elif n in rails:
             tier = int(os.environ.get("RAIL_TIER", "2"))
         elif sides & {"L", "T"}:
@@ -889,15 +1045,6 @@ def main():
             failed.append(n)
         print(f"route {i+1}/{len(names)} {n}: {'ok' if ok else 'FAIL'} ({len(pins_by_net[n])} pins)")
     print("routing done failed:", failed, f"t={time.time()-t0:.1f}s")
-
-    # repair two copper links left open by the grid router, and bring the
-    # input bulk capacitor C2 into the +24V pour with a short F.Cu feed
-    add_track(51.25, 40.0, 51.25, 42.0, TW, IN2_CU, "PHASE_A")
-    add_via(51.25, 40.0, "PHASE_A", VIA_D, VIA_DRILL)
-    c2pts = [(14.0, 57.0), (14.0, 59.25), (13.75, 59.5), (13.75, 59.75),
-             (9.75, 63.75), (9.75, 66.25), (8.53, 67.8)]
-    for (ax, ay), (bx, by) in zip(c2pts, c2pts[1:]):
-        add_track(ax, ay, bx, by, 0.4, F_CU, "+24V")
 
     # drop duplicate vias placed on the same spot by two connection passes
     seen_v = set()
@@ -937,10 +1084,10 @@ def main():
         for sg in segs:
             if sg.GetNetname() != vn:
                 continue
-            for ep in (sg.GetStart(), sg.GetEnd()):
-                if abs(ep.x / 1e6 - vx) < 0.22 and abs(ep.y / 1e6 - vy) < 0.22:
-                    tl.add(sg.GetLayer())
-                    break
+            sx1, sy1 = sg.GetStart().x / 1e6, sg.GetStart().y / 1e6
+            sx2, sy2 = sg.GetEnd().x / 1e6, sg.GetEnd().y / 1e6
+            if seg_point_dist(vx, vy, sx1, sy1, sx2, sy2) < sg.GetWidth() / 1e6 / 2.0 + 0.25:
+                tl.add(sg.GetLayer())
         for (pn, x0, y0, x1, y1, has_f, has_b, is_th) in pads_all:
             if pn == vn and x0 <= vx <= x1 and y0 <= vy <= y1:
                 if has_f or is_th:
@@ -953,6 +1100,80 @@ def main():
             board.Remove(t)
             removed_d += 1
     print("dangling vias removed", removed_d)
+
+    # prune dead-end signal track stubs whose free end touches no pad, via or
+    # another track of the same net. Keep power and plane nets untouched.
+    for _ in range(4):
+        removed_s = 0
+        cur_segs = [t for t in board.GetTracks() if not isinstance(t, P.PCB_VIA)]
+        cur_vias = [(t.GetNetname(), t.GetPosition().x / 1e6, t.GetPosition().y / 1e6)
+                    for t in board.GetTracks() if isinstance(t, P.PCB_VIA)]
+        for sg in list(cur_segs):
+            sn = sg.GetNetname()
+            if sn in ("GND", "+24V", "+24V_IN", "PHASE_A", "PHASE_B", "PHASE_C",
+                      "SENSE_A_L", "SENSE_B_L", "+5V", "+3V3"):
+                continue
+            ends = [(sg.GetStart().x / 1e6, sg.GetStart().y / 1e6),
+                    (sg.GetEnd().x / 1e6, sg.GetEnd().y / 1e6)]
+            dead = False
+            for i in (0, 1):
+                ex, ey = ends[i]
+                on_pad = False
+                for (pn, x0, y0, x1, y1, has_f, has_b, is_th) in pads_all:
+                    if pn == sn and x0 <= ex <= x1 and y0 <= ey <= y1:
+                        on_pad = True
+                        break
+                if on_pad:
+                    continue
+                if any(vn == sn and abs(vx - ex) < 0.06 and abs(vy - ey) < 0.06 for vn, vx, vy in cur_vias):
+                    continue
+                touching = False
+                for s2 in cur_segs:
+                    if s2 is sg or s2.GetNetname() != sn:
+                        continue
+                    for p in (s2.GetStart(), s2.GetEnd()):
+                        if abs(p.x / 1e6 - ex) < 0.06 and abs(p.y / 1e6 - ey) < 0.06:
+                            touching = True
+                            break
+                    if touching:
+                        break
+                    if seg_point_dist(ex, ey, s2.GetStart().x / 1e6, s2.GetStart().y / 1e6,
+                                      s2.GetEnd().x / 1e6, s2.GetEnd().y / 1e6) <= s2.GetWidth() / 1e6 / 2.0 + 0.08:
+                        touching = True
+                        break
+                if not touching:
+                    dead = True
+                    break
+            if dead:
+                board.Remove(sg)
+                removed_s += 1
+        if not removed_s:
+            break
+    print("dangling track stubs removed", removed_s)
+    # DRV_OCTW breakout stub overlapping the router track from (35.0,36.25)
+    # to (34.0,36.25): remove the redundant 0.5 mm segment so its free end
+    # does not show as a dangling track.
+    for sg in list(board.GetTracks()):
+        if isinstance(sg, P.PCB_VIA) or sg.GetNetname() != "DRV_OCTW" or sg.GetLayer() != F_CU:
+            continue
+        e1 = (round(sg.GetStart().x / 1e6, 1), round(sg.GetStart().y / 1e6, 1))
+        e2 = (round(sg.GetEnd().x / 1e6, 1), round(sg.GetEnd().y / 1e6, 1))
+        if {e1, e2} == {(35.0, 36.2), (34.5, 36.2)} or {e1, e2} == {(35.0, 36.3), (34.5, 36.3)}:
+            board.Remove(sg)
+
+    # revision mark on the top silkscreen
+    rev = P.PCB_TEXT(board)
+    rev.SetText("REV B")
+    rev.SetLayer(P.F_SilkS)
+    rev.SetPosition(V(92.0, 88.0))
+    rev.SetTextSize(P.VECTOR2I(mm(1.4), mm(1.4)))
+    rev.SetTextThickness(mm(0.25))
+    try:
+        rev.SetHorizJustify(P.GR_TEXT_H_ALIGN_CENTER)
+    except Exception:
+        pass
+    board.Add(rev)
+
     P.ZONE_FILLER(board).Fill(board.Zones())
     P.SaveBoard(OUT, board)
     print("saved", OUT, os.path.getsize(OUT), "tracks", len(tracks), "vias", len(vias))

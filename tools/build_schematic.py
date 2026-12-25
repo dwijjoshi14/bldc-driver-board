@@ -292,7 +292,7 @@ def build_schematic():
     body.append('  (generator_version "10.0")')
     body.append(f'  (uuid "{root_uuid}")')
     body.append('  (paper "A2")')
-    body.append('  (title_block (title "BLDC Driver Board") (date "2026-12-25") (rev "A")')
+    body.append('  (title_block (title "BLDC Driver Board") (date "2026-12-25") (rev "B")')
     body.append('    (comment 1 "Three phase BLDC motor driver, STM32F103C8T6 + DRV8301, 24 V input")')
     body.append('    (comment 2 "Designed for 24 V, 20 A peak phase current. Not fabricated."))')
     body.append("  (lib_symbols")
@@ -420,7 +420,7 @@ def write_tables_and_project():
         "board": {"design_settings": {"rules": {}}},
         "meta": {"filename": "bldc-driver-board.kicad_pro", "version": 3},
         "libraries": {"pinned_footprint_libs": [], "pinned_symbol_libs": []},
-        "net_settings": {"classes": [{"name": "Default", "clearance": 0.2, "track_width": 0.25, "via_diameter": 0.8, "via_drill": 0.4}]},
+        "net_settings": {"classes": [{"name": "Default", "clearance": 0.15, "track_width": 0.2, "via_diameter": 0.5, "via_drill": 0.3}]},
         "schematic": {"legacy_lib_dir": "", "legacy_lib_list": []},
     }
     with open(os.path.join(ROOT, "bldc-driver-board.kicad_pro"), "w") as f:

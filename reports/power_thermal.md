@@ -21,7 +21,7 @@ The board is not fabricated and no measurement was made.
 | DC link voltage | 24 V |
 | PWM frequency | 20 kHz |
 | Ambient temperature | 40 C |
-| Case to ambient thermal resistance | 38 K/W, DPAK on 4 layer board with thermal vias |
+| Case to ambient thermal resistance | 38 K/W, DPAK on 6 layer board with thermal vias |
 | Current shape | flat phase current during the on time |
 | Switching loss | 0.5 x Vbus x I x (tr + tf) x fsw per FET |
 | Shunt load | one 2 mOhm shunt per low side leg, two fitted, low side duty (1 - D) |
