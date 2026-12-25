@@ -1,0 +1,10 @@
+budget,component,source,distribution,bound,standard,unit
+"Phase current, low side shunt",Shunt tolerance,BOM: 1 percent part,rectangular,1.000000,0.577350,percent
+"Phase current, low side shunt","DRV8301 gain, G = 10",Datasheet: 9.5 to 10.5 V/V,rectangular,5.000000,2.886751,percent
+"Phase current, low side shunt",DRV8301 offset RTI,Datasheet: 4 mV at G = 10,rectangular,12.500000,7.216878,percent
+"Phase current, low side shunt",STM32 ADC total error,Datasheet: 2 LSB max,rectangular,0.503540,0.290719,percent
+"Phase current, low side shunt",3V3 analog reference,Assumption: 1 percent rail,rectangular,1.000000,0.577350,percent
+"Gate dead time, scope cursor",Timebase accuracy,Assumption: 50 ppm,rectangular,0.025000,0.014434,ns
+"Gate dead time, scope cursor",Sample interval,Assumption: 10 ns at 100 MS/s,rectangular,10.000000,5.773503,ns
+"Gate dead time, scope cursor",Channel skew,Assumption: 2 ns,rectangular,2.000000,1.154701,ns
+"Gate dead time, scope cursor",Threshold jitter,Assumption: 5 ns,rectangular,5.000000,2.886751,ns

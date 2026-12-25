@@ -91,7 +91,13 @@ Shunt sense check, stated plainly: the DRV8301 has two internal shunt amplifiers
 | `docs/pick_place.csv` | Top side SMD pick and place positions |
 | `docs/copper_rev_b.md` | Width per net, layer use, gate loops, shunt sense check and risks |
 | `docs/build_guide.md` | Numbered order and bring up steps |
+| `docs/measurement_plan.md` | Bench measurement steps and uncertainty budget |
+| `docs/bench_sm.md` | Bench interlock state machine notes and limits |
+| `firmware/bench_sm.c`, `firmware/bench_sm.h` | C11 bench interlock state machine |
+| `firmware/test_bench_sm.c`, `firmware/Makefile` | Host tests and build for the state machine |
+| `reports/bench_sm_trace.csv` | Deterministic trace from the C harness |
 | `docs/trace_width.json`, `reports/trace_width.csv`, `reports/trace_width.md` | Trace width table and set widths |
+| `reports/measurement_budget.md`, `reports/measurement_budget.csv` | Calculated measurement uncertainty budget |
 | `reports/power_thermal.csv`, `reports/power_thermal.md`, `docs/power_thermal.png` | Loss and temperature table and plot |
 | `tools/design_data.py` | Single source for parts, pins and nets |
 | `tools/build_schematic.py` | Builds the symbol library, footprints, project and schematic |
@@ -99,6 +105,7 @@ Shunt sense check, stated plainly: the DRV8301 has two internal shunt amplifiers
 | `tools/trace_width.py` | IPC 2221 trace width calculation and table |
 | `tools/export_bom.py` | Writes `docs/bom.csv` from the design data |
 | `tools/power_check.py` | Reads the BOM and writes the loss table and plot |
+| `tools/measurement_budget.py` | Calculates the phase current and gate dead time uncertainty budgets |
 
 ## Open the project in KiCad
 
@@ -115,7 +122,7 @@ Shunt sense check, stated plainly: the DRV8301 has two internal shunt amplifiers
 3. Keep the 0.15 mm minimum clearance and 0.3 mm minimum drill in the fabrication notes.
 4. Buy parts from `docs/bom.csv`. The key parts are Infineon IPD90N04S4-04 MOSFETs, a DRV8301DCAR gate driver, an STM32F103C8T6, two Susumu 2 mOhm 2512 shunts, an LM2596S-5.0, an AMS1117-3.3 and the CUI TB007-508-03 terminal block.
 5. `docs/pick_place.csv` lists top side SMD parts only. The XT60, headers and terminal block are through hole and are placed by hand.
-6. Follow `docs/build_guide.md` for the order, bring up and measurement steps. Use a current limited supply for first power up.
+6. Follow `docs/build_guide.md` for the order and bring up steps. Use `docs/measurement_plan.md` for the bench measurements and uncertainty budget. Use a current limited supply for first power up.
 
 ## Power and thermal calculation
 

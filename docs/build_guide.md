@@ -46,8 +46,8 @@ This guide is what a person does next. The board is not built or tested. Follow 
 1. Connect the SWD header J2 to a programmer. Power the board at 24 V with the current limit at 100 mA.
 2. Read the MCU ID and flash a simple blink or PWM test with the motor still disconnected.
 3. Check that the 3.3 V rail stays at 3.3 V during programming.
-4. Enable the gate driver only in the firmware test. Measure the six gate signals at the FET gate pins with a scope if available. Check that PWM_AH, PWM_BH and PWM_CH are high side and PWM_AL, PWM_BL and PWM_CL are low side.
-5. Check that a pair on the same half bridge never turns on together. This is a software and hardware check. Stop if it does.
+4. Enable the gate driver only in the firmware test. Measure the six gate signals at the FET gate pins with a scope if available. Check that PWM_AH, PWM_BH and PWM_CH are high side and PWM_AL, PWM_BL and PWM_CL are low side. `docs/measurement_plan.md` gives the scope setup and the dead time uncertainty budget.
+5. Check that a pair on the same half bridge never turns on together. This is a software and hardware check. Stop if it does. The bench interlock state machine in `firmware/bench_sm.c` shows the enable, precharge, fault latch and clear rules. Run `make test` in `firmware/` to check its 22 host assertions.
 6. Measure the current drawn from the 24 V supply with the driver enabled and the motor disconnected. It should be small. Switch off on a fault.
 
 ## First motor test
@@ -55,7 +55,7 @@ This guide is what a person does next. The board is not built or tested. Follow 
 1. Connect a small motor to J5 with the phase order A, B, C. Clamp the motor body.
 2. Set the supply to 24 V with the current limit at 1 A.
 3. Run a low duty PWM at low speed. If the motor does not turn, stop and check phase order and hall wiring.
-4. Measure the supply current and the phase current. Verify the current reading in firmware against a meter or a current probe if you have one.
+4. Measure the supply current and the phase current. Verify the current reading in firmware against a meter or a current probe if you have one. Take a zero current reading first and follow the uncertainty budget in `docs/measurement_plan.md` before you trust low current readings.
 5. Raise the current limit only after the low speed test passes without heat or faults.
 6. Check the hottest FET case and the shunts with a thermal camera or a finger after a short low power run. Do not touch the board while it is powered.
 
