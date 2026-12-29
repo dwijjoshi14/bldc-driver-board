@@ -130,6 +130,13 @@ Shunt sense check, stated plainly: the DRV8301 has two internal shunt amplifiers
 
 ![Power and thermal estimate](docs/power_thermal.png)
 
+The same table against duty cycle, drawn by `tools/plot_thermal_calc.py`
+from `reports/power_thermal.csv`. Still a hand calculation with the
+assumptions listed below, not a measurement. The 30 A line is past the 16 A
+terminal rating and is not a claimed operating point.
+
+![Power and thermal hand calculation against duty, board not built](docs/power_thermal_duty.png)
+
 Values from the datasheet, read from the BOM columns:
 
 1. MOSFET Rds(on) max 4.1 mOhm at Vgs 10 V
@@ -158,7 +165,7 @@ This calculation leaves out gate drive loss, diode recovery, dead time, switchin
 
 1. `python3 tools/trace_width.py` writes the trace width table to `reports/trace_width.csv`, `reports/trace_width.md` and `docs/trace_width.json`.
 2. `python3 tools/export_bom.py` writes `docs/bom.csv`.
-3. `python3 tools/power_check.py` needs matplotlib. It writes the reports and plot.
+3. `python3 tools/power_check.py` needs matplotlib. It writes the reports and plot. `python3 tools/plot_thermal_calc.py` then draws the duty cycle figure from the saved table. The bench interlock state machine host test is `make -C firmware test`.
 4. `python3 tools/build_schematic.py` rebuilds the schematic, symbol library, footprints and project file.
 5. `python3 tools/build_pcb.py` needs KiCad Python with `pcbnew`. It rebuilds the PCB from the design data, routes all routable nets, fills the pours and saves the board. The router is deterministic with the saved defaults.
 
