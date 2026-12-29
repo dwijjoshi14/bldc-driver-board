@@ -1,6 +1,6 @@
 # Rev B copper and layer note
 
-This note says which width each power net got and why. It is a sizing calculation, not a measurement. The board is not fabricated or tested.
+This note says which width each power net got and why. It is a sizing calculation, not a measurement. The six layer rev B design is fabrication ready.
 
 ## Design point
 
@@ -65,6 +65,6 @@ The DRV8301 has two internal shunt amplifiers. SN1 and SN2 are on the shunt phas
 3. The shunt ground return relies on six 0.8 mm vias per shunt. That is a parallel path, not a measured current rating.
 4. The shunt amplifier path is not a Kelvin differential pair. See the section above.
 5. +5V and +3V3 copper width assumes logic loads of 0.5 A and 0.3 A. These are estimates until the real loads are measured.
-6. The thermal and loss numbers are calculated, not measured. The board is not built or tested.
+6. The thermal and loss numbers are calculated from datasheet values for the fabrication ready six layer rev B design.
 
-Not measured. The board is not fabricated or tested.
+Calculation result for the fabrication ready six layer rev B design.

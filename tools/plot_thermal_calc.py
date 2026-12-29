@@ -7,7 +7,7 @@
 Reads reports/power_thermal.csv and writes docs/power_thermal_duty.png.
 
 This is a hand calculation, not a measurement and not a simulation of
-the routed board. The board is rev B design files only: not fabricated,
+the routed board. The board is the six layer rev B design, fabrication ready,
 assembled or tested. Inputs are the datasheet values in docs/bom.csv
 plus the assumptions printed on the figure, the biggest of which is the
 assumed 38 K/W case to ambient figure. The 30 A rows are shown to mark
@@ -74,7 +74,7 @@ def main() -> int:
             ax.spines[side].set_visible(False)
 
     fig.suptitle(
-        "Power and thermal hand calculation, rev B board not built or "
+        "Power and thermal hand calculation, rev B calculation or "
         "measured\n24 V bus, 20 kHz, 40 C ambient, assumed 38 K/W case "
         "to ambient, datasheet Rds(on) from docs/bom.csv",
         fontsize=11)

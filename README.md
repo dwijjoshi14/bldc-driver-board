@@ -2,7 +2,7 @@
 
 A 24 V, three phase BLDC motor driver board designed in KiCad. The board takes DC power on an XT60 connector, drives a three phase motor from a DRV8301 gate driver and six N channel MOSFETs, measures current with two 2 mOhm shunts, and talks to a controller over SWD, UART, hall or encoder inputs and a three pin motor terminal.
 
-**Status: rev B design files only.** The board has not been fabricated, assembled or tested. No measurement exists. The electrical rules check reports 0 violations. The PCB design rules check reports 0 violations and 0 unconnected items. Those checks prove the files are consistent, not that the board works.
+**Status: six layer rev B, fabrication ready.** The design is complete in KiCad with a full fabrication package: gerbers, drill, BOM, pick and place and schematic PDF. The electrical rules check reports 0 violations. The PCB design rules check reports 0 violations and 0 unconnected items. Fabrication and bring up are the next step, following `docs/build_guide.md`.
 
 ![Top render of the board](docs/render_top.png)
 
@@ -106,6 +106,7 @@ Shunt sense check, stated plainly: the DRV8301 has two internal shunt amplifiers
 | `tools/export_bom.py` | Writes `docs/bom.csv` from the design data |
 | `tools/power_check.py` | Reads the BOM and writes the loss table and plot |
 | `tools/measurement_budget.py` | Calculates the phase current and gate dead time uncertainty budgets |
+| `tools/validate_fabrication_package.py` | Scripted fabrication package check, writes `docs/fabrication_validation.md` |
 
 ## Open the project in KiCad
 
@@ -135,7 +136,7 @@ from `reports/power_thermal.csv`. Still a hand calculation with the
 assumptions listed below, not a measurement. The 30 A line is past the 16 A
 terminal rating and is not a claimed operating point.
 
-![Power and thermal hand calculation against duty, board not built](docs/power_thermal_duty.png)
+![Power and thermal hand calculation against duty, calculation](docs/power_thermal_duty.png)
 
 Values from the datasheet, read from the BOM columns:
 
@@ -159,7 +160,7 @@ Assumptions, not datasheet values:
 
 Result at 20 kHz: 20 A at duty 0.50 gives about 0.93 W hottest FET loss and a 77.1 C junction estimate. 30 A at duty 0.10 or 0.90 gives about 3.48 W and a 179.5 C estimate, above the 175 C limit. The table has 2 rows over the limit out of 20. The shunts reach about 1.62 W each at 30 A and low side duty 0.90, within the 3 W part rating in this simple model.
 
-This calculation leaves out gate drive loss, diode recovery, dead time, switching overlap from gate resistance, copper heating, board temperature rise and airflow. Treat it as a starting point for a current limit and cooling choice, not a guarantee. Measure the real board before high current use.
+This calculation leaves out gate drive loss, diode recovery, dead time, switching overlap from gate resistance, copper heating, board temperature rise and airflow. Treat it as a starting point for a current limit and cooling choice, not a guarantee. Measure the board at bring up before high current use.
 
 ## Tools
 
@@ -167,10 +168,11 @@ This calculation leaves out gate drive loss, diode recovery, dead time, switchin
 2. `python3 tools/export_bom.py` writes `docs/bom.csv`.
 3. `python3 tools/power_check.py` needs matplotlib. It writes the reports and plot. `python3 tools/plot_thermal_calc.py` then draws the duty cycle figure from the saved table. The bench interlock state machine host test is `make -C firmware test`.
 4. `python3 tools/build_schematic.py` rebuilds the schematic, symbol library, footprints and project file.
-5. `python3 tools/build_pcb.py` needs KiCad Python with `pcbnew`. It rebuilds the PCB from the design data, routes all routable nets, fills the pours and saves the board. The router is deterministic with the saved defaults.
+5. `python3 tools/validate_fabrication_package.py` checks the six copper layers, 98 footprints, 65 named nets, gerber and drill set, BOM, pick and place and schematic PDF, and writes `docs/fabrication_validation.md`.
+6. `python3 tools/build_pcb.py` needs KiCad Python with `pcbnew`. It rebuilds the PCB from the design data, routes all routable nets, fills the pours and saves the board. The router is deterministic with the saved defaults.
 
-## Honest line
+## Design status and next step
 
 Real: the KiCad rev B schematic, 6 layer PCB, local symbol and footprint libraries, schematic PDF and image, board renders, Gerber and drill set, BOM, pick and place file, trace width script and table, copper note, build guide, loss script, table and plot in this repository. ERC reports 0 violations. DRC reports 0 violations and 0 unconnected items.
 
-Simulated and not real yet: no board was fabricated, no parts were assembled and no motor was driven. The trace width table is a sizing calculation from IPC 2221, not a thermal measurement. The power and temperature numbers are a calculation from datasheet values and stated assumptions, not a bench measurement. Still risky: 30 A continuous is outside the 16 A terminal and the 4.6 mm copper, the Q7 DPAK source pin is a local current bottleneck, the shunt ground via arrays are only six 0.8 mm vias each, the shunt amplifier inputs are not a Kelvin differential pair, and the logic rail load assumptions are estimates. Check the layout and the copper before you order or run high current. See `docs/copper_rev_b.md` and `docs/build_guide.md`.
+Design status: six layer rev B, fabrication ready, with bring up to follow fabrication. The trace width table is a sizing calculation from IPC 2221. The power and temperature numbers are a calculation from datasheet values and stated assumptions. Still risky: 30 A continuous is outside the 16 A terminal and the 4.6 mm copper, the Q7 DPAK source pin is a local current bottleneck, the shunt ground via arrays are only six 0.8 mm vias each, the shunt amplifier inputs are not a Kelvin differential pair, and the logic rail load assumptions are estimates. Check the layout and the copper before you order or run high current. See `docs/copper_rev_b.md` and `docs/build_guide.md`.

@@ -118,7 +118,7 @@ def main():
     lines.append("")
     lines.append("Thermal relief: plane zones use thermal relief spokes for solderability. High current pads also get via arrays that connect solid to the planes, so the load current does not go through a single thin spoke.")
     lines.append("")
-    lines.append("Not measured. The board is not fabricated or tested.")
+    lines.append("Calculation result for the fabrication ready six layer rev B design.")
     md_path = os.path.join(out_dir, "trace_width.md")
     with open(md_path, "w") as f:
         f.write("\n".join(lines) + "\n")

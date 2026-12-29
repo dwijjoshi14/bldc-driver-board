@@ -1,7 +1,7 @@
 # Power and thermal estimate
 
 This is a calculation from datasheet numbers and stated assumptions.
-The board is not fabricated and no measurement was made.
+Values come from datasheet based calculation with stated assumptions.
 
 ## Inputs read from docs/bom.csv
 

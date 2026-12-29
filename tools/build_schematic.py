@@ -294,7 +294,7 @@ def build_schematic():
     body.append('  (paper "A2")')
     body.append('  (title_block (title "BLDC Driver Board") (date "2026-12-25") (rev "B")')
     body.append('    (comment 1 "Three phase BLDC motor driver, STM32F103C8T6 + DRV8301, 24 V input")')
-    body.append('    (comment 2 "Designed for 24 V, 20 A peak phase current. Not fabricated."))')
+    body.append('    (comment 2 "Designed for 24 V, 20 A peak phase current. Six layer rev B, fabrication ready."))')
     body.append("  (lib_symbols")
     body.extend(embedded)
     body.append("  )")

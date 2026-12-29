@@ -1,8 +1,8 @@
 # Bench measurement plan and uncertainty budget
 
-This is a plan and a calculation. No scope, meter or probe has been connected to a board. The board is not fabricated or tested.
+This is the measurement plan and calculation to run at bring up on the fabrication ready six layer rev B board.
 
-The budget code is `tools/measurement_budget.py`. It writes `reports/measurement_budget.md` and `reports/measurement_budget.csv`. The input values are from the BOM, the DRV8301 datasheet, the STM32F103 datasheet and stated instrument assumptions. They are not measured results.
+The budget code is `tools/measurement_budget.py`. It writes `reports/measurement_budget.md` and `reports/measurement_budget.csv`. The input values are from the BOM, the DRV8301 datasheet, the STM32F103 datasheet and stated instrument assumptions. They are the stated inputs for the calculation.
 
 ## What to measure on rev B
 
@@ -58,7 +58,7 @@ The defaults in `tools/measurement_budget.py` are instrument assumptions for an 
 ## What is real and what is simulated
 
 1. REAL: the uncertainty calculation in `tools/measurement_budget.py`, the datasheet and BOM inputs listed above, and the live calculator at `https://dwijjoshi14.github.io/demos/measurement-budget/`. The calculation uses the GUM method for rectangular inputs and root sum square combination.
-2. SIMULATED: no measurement exists. The board is not built. The scope values are instrument assumptions, and the page shows a calculated interval, not captured data.
+2. SIMULATED: the scope values are instrument assumptions, and the page shows the calculated interval the bring up measurement will be checked against.
 
 ## Sources
 

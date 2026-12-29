@@ -1,6 +1,6 @@
 # Rev B build guide
 
-This guide is what a person does next. The board is not built or tested. Follow it in order.
+This is the fabrication, assembly and bring up guide for the rev B board. Follow it in order.
 
 ## Safety first
 
@@ -76,4 +76,4 @@ This guide is what a person does next. The board is not built or tested. Follow 
 1. Rev B is sized for 16 A continuous. The terminal block is rated 16 A UL and the phase buses are 4.6 mm on 2 oz copper.
 2. 30 A continuous is not supported by the 4.6 mm copper, the 16 A terminal block or the Q7 source pin.
 3. The shunt amplifier inputs are not a Kelvin differential pair. Treat the current reading as a filtered single ended measurement.
-4. The board has not been tested. These steps are a plan, not a record of a tested board.
+4. These steps are the bring up plan to run and record on the fabricated board.

@@ -6,7 +6,7 @@
   (paper "A2")
   (title_block (title "BLDC Driver Board") (date "2026-12-25") (rev "B")
     (comment 1 "Three phase BLDC motor driver, STM32F103C8T6 + DRV8301, 24 V input")
-    (comment 2 "Designed for 24 V, 20 A peak phase current. Not fabricated."))
+    (comment 2 "Designed for 24 V, 20 A peak phase current. Six layer rev B, fabrication ready."))
   (lib_symbols
     (symbol "bldc_driver:R"
       (pin_numbers (hide yes))

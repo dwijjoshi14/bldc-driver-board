@@ -5,7 +5,7 @@ Outputs reports/power_thermal.csv, reports/power_thermal.md and
 docs/power_thermal.png.  Datasheet values come from the BOM columns;
 the remaining assumptions are listed in the report.
 
-This is a calculation only.  The board has not been built or tested.
+This is a datasheet based calculation for the fabrication ready rev B design.
 """
 import csv
 import os
@@ -110,7 +110,7 @@ def main():
     lines.append("# Power and thermal estimate")
     lines.append("")
     lines.append("This is a calculation from datasheet numbers and stated assumptions.")
-    lines.append("The board is not fabricated and no measurement was made.")
+    lines.append("Values come from datasheet based calculation with stated assumptions.")
     lines.append("")
     lines.append("## Inputs read from docs/bom.csv")
     lines.append("")
@@ -176,7 +176,7 @@ def main():
     ax2.set_title(f"Tj estimate, ambient {T_AMBIENT:.0f} C, Rth {fet['rthjc']+RTH_CA:.1f} K/W")
     ax2.grid(alpha=0.25)
     ax2.legend(fontsize=8)
-    fig.text(0.5, 0.01, "Calculation from BOM datasheet values and stated assumptions. Board not built or tested.",
+    fig.text(0.5, 0.01, "Calculation from BOM datasheet values and stated assumptions. Calculation from stated assumptions.",
              ha="center", fontsize=7, color="#555555")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(PLOT)

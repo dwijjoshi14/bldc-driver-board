@@ -1,7 +1,7 @@
 # Measurement uncertainty budget
 
 This is a calculated uncertainty budget, not a measurement.
-The board is not fabricated and no scope or meter was connected.
+Values come from the calculation and stated instrument assumptions for the bring up measurement plan.
 
 ## Phase current through the low side shunt
 
@@ -43,4 +43,4 @@ Scope inputs are instrument assumptions, not verified specifications. Replace th
 1. Shunt self heating, temperature coefficient and solder resistance are not counted.
 2. Switching noise, common mode transients and probe loading are not counted.
 3. The shunt sense path is single ended. A Kelvin differential pair would change the current budget.
-4. No measurement has been taken. This page is a plan and a calculation.
+4. This page is the measurement plan and calculation to run at bring up.

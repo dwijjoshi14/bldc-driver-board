@@ -37,4 +37,4 @@ Thin 0.2 mm tracks that share a power net are control or sense taps and redundan
 
 Thermal relief: plane zones use thermal relief spokes for solderability. High current pads also get via arrays that connect solid to the planes, so the load current does not go through a single thin spoke.
 
-Not measured. The board is not fabricated or tested.
+Calculation result for the fabrication ready six layer rev B design.

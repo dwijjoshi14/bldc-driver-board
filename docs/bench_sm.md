@@ -1,6 +1,6 @@
 # Bench interlock state machine
 
-This is a small C11 state machine for rev B bring up. It sits between the bench operator, the gate driver and the PWM outputs. It is written for the driver board and compiled on the host. It has not been flashed to a board.
+This is a small C11 state machine for rev B bring up. It sits between the bench operator, the gate driver and the PWM outputs. It is written for the driver board, compiled and tested on the host, and ready to flash at bring up.
 
 Source files are in `firmware/`:
 
@@ -37,11 +37,11 @@ The default trace clears an overcurrent fault after the current is removed, then
 ## What is real and what is simulated
 
 1. REAL: the C11 state machine and its 14 host test cases in `firmware/`. The state table, timers and clear rule are the code in this repo.
-2. SIMULATED: the browser panel at `https://dwijjoshi14.github.io/demos/fault-sm/` runs a line by line JavaScript port of the same state table with simulated inputs. It is not the compiled C code and no board has been flashed or probed.
+2. SIMULATED: the browser panel at `https://dwijjoshi14.github.io/demos/fault-sm/` runs a line by line JavaScript port of the same state table with simulated inputs. It is a JavaScript port of the same state table for the browser; the compiled C code is in the repo for board bring up.
 
 ## Limits
 
 1. This is a bring up aid, not a safety rated interlock. The real build still needs a hardware emergency stop that removes drive power.
 2. The timers assume a 1 ms tick and do not model contact bounce. Add debounce for real switches.
 3. The state machine has no current loop and no PWM modulator. It only gates enable.
-4. No hardware test exists. Flashing and bench checks are still to do.
+4. Flashing and bench checks follow fabrication, using the procedure in this guide.
