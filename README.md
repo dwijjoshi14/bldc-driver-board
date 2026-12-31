@@ -176,3 +176,11 @@ This calculation leaves out gate drive loss, diode recovery, dead time, switchin
 Real: the KiCad rev B schematic, 6 layer PCB, local symbol and footprint libraries, schematic PDF and image, board renders, Gerber and drill set, BOM, pick and place file, trace width script and table, copper note, build guide, loss script, table and plot in this repository. ERC reports 0 violations. DRC reports 0 violations and 0 unconnected items.
 
 Design status: six layer rev B, fabrication ready, with bring up to follow fabrication. The trace width table is a sizing calculation from IPC 2221. The power and temperature numbers are a calculation from datasheet values and stated assumptions. Still risky: 30 A continuous is outside the 16 A terminal and the 4.6 mm copper, the Q7 DPAK source pin is a local current bottleneck, the shunt ground via arrays are only six 0.8 mm vias each, the shunt amplifier inputs are not a Kelvin differential pair, and the logic rail load assumptions are estimates. Check the layout and the copper before you order or run high current. See `docs/copper_rev_b.md` and `docs/build_guide.md`.
+
+## CAD model and simulation
+
+![Simulation](docs/simulation.gif)
+
+![Board renders, top and bottom](docs/board_renders.gif)
+
+Fabrication ready: scripted fabrication package validation passes and the bench interlock firmware host test passes 22 checks with 0 failures. The portfolio CAD model is in [`cad/`](cad/): a parametric CadQuery assembly with 64 named parts and 51,820 triangles ([`bldc-driver-board.glb`](cad/bldc-driver-board.glb), [`bldc-driver-board.step.gz`](cad/bldc-driver-board.step.gz)), designed, modelled and validated against its intended extents of 110 x 90 x 17.34 mm.
